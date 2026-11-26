@@ -2,31 +2,31 @@
 
 **中文** | [English](#english)
 
-跨资产趋势跟踪策略研究 + 一套可复用的分层回测框架（Python）。
+在 21 个国内股指、国债和商品期货品种上运行趋势跟踪与买入持有策略，再用 5 个货币对构建独立的外汇利差策略。趋势研究复现并扩展 Moskowitz、Ooi 与 Pedersen（2012）的时间序列动量方法，组合与回测框架均以 Python 实现。
 
-在国内股指、国债、商品期货和外汇共 26 个品种上复现并扩展 Moskowitz, Ooi & Pedersen (2012) 的时间序列动量（TSMOM）。
-
-> **核心结论：趋势 + 买入持有 + 外汇利差三策略风险平价组合，2019–2026 年夏普 1.22、年化 9.9%、最大回撤 -6.2%；单一趋势策略夏普 0.64、最大回撤 -11.7%。组合规则全部在看结果前固定。**
+**主组合 D 在 2019 年 3 月至 2026 年 9 月的回测夏普比率为 1.35，算术年化收益为 10.77%，最大回撤为 6.03%。** 在同一时期比较的五个版本（A–E）中，D 的夏普比率最高。剔除趋势策略中的外汇，是查看历史表现后作出的选择。
 
 ---
 
 ## 主要结果
 
-### 多策略组合：趋势 + 买入持有 + 外汇利差
+### 趋势跟踪、买入持有与外汇利差组合
 
 ![组合净值、回撤与滚动夏普](figures/turtle/combo_bh.png)
 
-| 2019-03 ~ 2026-09 | 夏普 | 年化收益 | 年化波动 | 最大回撤 |
+| 2019.03–2026.09 | 夏普比率 | 算术年化收益 | 年化波动率 | 最大回撤 |
 |---|---:|---:|---:|---:|
-| **三策略风险平价组合** | **1.22** | **+9.9%** | 8.1% | **-6.2%** |
-| 趋势（单独） | 0.64 | +6.4% | 10.0% | -11.7% |
-| 买入持有（去汇率） | 0.83 | +8.3% | 10.0% | -13.1% |
-| 外汇利差 | 0.53 | +5.2% | 9.9% | -12.0% |
+| **D · 三策略组合** | **1.35** | **10.77%** | **7.96%** | **−6.03%** |
+| 趋势跟踪（仅期货，60 日入场 / 20 日出场） | 0.85 | 8.25% | 9.67% | −9.60% |
+| 买入持有（仅期货，单独展示时以 10% 为波动率目标） | 0.83 | 8.33% | 10.01% | −13.11% |
+| 外汇利差 | 0.53 | 5.22% | 9.87% | −12.00% |
+| E · 事前设定的对照组合（趋势策略也交易外汇） | 1.22 | 9.85% | 8.09% | −6.19% |
 
-- 三条收益流月度相关 -0.41 ~ 0.03；按滚动风险平价合成（权重 ∝ 1/过去 250 天 EWMA 波动，滞后一天），整体缩放到 10% 波动，杠杆上限 1.5
-- 规则全部事前固定：汇率买入持有没有风险溢价，事前就从买入持有里去掉；外汇利差规则在看结果前确定（`strategies/turtle/fx_carry.py`）
-- 分段：2019.3–2022.6 夏普 1.64，2022.7–2026.9 夏普 0.89（外汇利差后段只有 0.19）
-- 若再从趋势里去掉外汇（2015 年后外汇趋势失效），组合夏普 1.35；这一步用到了事后信息，仅供参考。完整对比见 [reports/turtle/combo_bh_report.md](reports/turtle/combo_bh_report.md)
+- **组合规则**　每日按前一日估计的波动率倒数分配资金。波动率使用指数加权估计（质心 250 个交易日），组合目标波动率为 10%，组合层杠杆上限为 1.5 倍。
+- **分散效果**　D 的三组月度收益相关系数分别为 0.02（趋势与买入持有）、0.03（趋势与外汇利差）和 −0.41（买入持有与外汇利差）。
+- **分段表现**　D 的夏普比率在 2019.03–2022.06 为 1.76，在 2022.07–2026.09 为 1.03。两个子区间均参与了版本比较。[五个版本的完整回测](reports/turtle/combo_bh_report.md)
+
+回测从 2019 年 3 月 1 日开始估计波动率。D 的首个有效日收益为 2019 年 5 月 24 日，末日为 2026 年 9 月 30 日，共 1,918 条日收益。年化收益按日均收益乘以 252 计算。夏普比率按日均收益除以日收益标准差，再乘以 √252 计算，无风险利率取零。
 
 ### 单一趋势策略
 
@@ -51,7 +51,7 @@
 - **分散化**：跨类别品种两两相关性平均 0.02
 - **统计显著性**：20 天分块自助法，夏普 95% 置信区间 [0.04, 1.20]
 
-### 和沪深300 组合：这个策略有什么用
+### 单一趋势策略与沪深 300 的配置效果
 
 ![沪深300 与策略组合](figures/turtle/cross_asset_mix_csi300.png)
 
@@ -99,15 +99,18 @@ backtest/
 
 **运行**
 
+在仓库根目录执行。第一条 Python 命令生成五个版本的回测报告和组合对照图，并把默认组合 D 的日收益写入本地 `reports/turtle/combo_bh_returns.csv`。后两条命令用于单独研究趋势信号。
+
 ```bash
 pip install -r requirements.txt
+python strategies/turtle/combo_bh.py
 python -m backtest strategies/turtle/configs/cross_asset.toml
 python -m backtest strategies/turtle/configs/cross_asset.toml --signal tsmom:252 --filter vix:low,80
 ```
 
 新策略只需写一个信号类和一份配置文件，见 [`backtest/README.md`](backtest/README.md) 和 [`strategies/_template/`](strategies/_template/)。
 
-数据来源：新浪期货单月合约、东方财富外汇（AKShare）、CSMAR（A股，因版权不随仓库提供）、OKX（加密货币）、FRED（VIX）。
+数据来源：新浪期货单月合约、东方财富外汇（AKShare）、OECD 三个月利率、CSMAR（A股，因版权不随仓库提供）、OKX（加密货币）、FRED（VIX）。
 
 ---
 
@@ -117,7 +120,7 @@ python -m backtest strategies/turtle/configs/cross_asset.toml --signal tsmom:252
 |---|---|
 | `backtest/` | 分层回测框架 |
 | `data/` | 取数、缓存、复权 |
-| `strategies/turtle/` | 趋势策略：回测配置、实盘信号、看盘 |
+| `strategies/turtle/` | 三策略组合回测、趋势策略配置、信号与看盘工具 |
 | `strategies/_template/` | 新策略模板 |
 | `strategies/15min_garch/` | BTC 15 分钟 GARCH + XGBoost 方向预测（结论：方向 alpha 不成立） |
 | `strategies/ff3/` | A股 Fama-French 三因子 |
@@ -126,7 +129,7 @@ python -m backtest strategies/turtle/configs/cross_asset.toml --signal tsmom:252
 ## 局限
 
 - 国内期货数据只有 2018 年以后（新浪保留的到期合约），样本约 8 年
-- 外汇未计利差（carry）
+- 外汇利差策略计入汇率变动、应计利差和调仓成本。外汇趋势及买入持有对照只计现货价格变动。
 - 各品种独立本金，未模拟共用保证金账户；未计期货换月成本和加密货币资金费率
 - 策略参数和品种池的选择本身存在一定的事后选择
 
@@ -139,31 +142,31 @@ python -m backtest strategies/turtle/configs/cross_asset.toml --signal tsmom:252
 
 [中文](#quant-research) | **English**
 
-A cross-asset trend-following research project and a reusable, layered backtesting framework in Python.
+The portfolio runs trend following and buy-and-hold on 21 Chinese equity-index, government-bond and commodity futures instruments. A separate FX carry strategy trades five currency pairs. The Python framework also replicates and extends the time-series momentum study of Moskowitz, Ooi & Pedersen (2012).
 
-It replicates and extends the time-series momentum (TSMOM) study of Moskowitz, Ooi & Pedersen (2012) on 26 instruments across Chinese equity-index futures, government-bond futures, commodity futures and FX.
+**Portfolio D had a backtest Sharpe ratio of 1.35, an arithmetic annualized return of 10.77%, and a maximum drawdown of 6.03% from March 2019 through September 2026.** D had the highest full-period Sharpe among the five variants compared (A–E). The decision to remove FX from the trend strategy used historical performance.
 
 ---
 
 ## Key Results
 
-> **Bottom line: a risk-parity portfolio of trend + buy-and-hold + FX carry delivers Sharpe 1.22, 9.9% p.a., max drawdown -6.2% over 2019–2026, vs Sharpe 0.64 and -11.7% for trend alone. All portfolio rules were fixed before looking at results.**
+### Trend following, buy-and-hold and FX carry
 
-### Multi-strategy portfolio: trend + buy-and-hold + FX carry
+![Portfolio equity, drawdown and rolling Sharpe](figures/turtle/combo_bh.png)
 
-![Combined equity, drawdown and rolling Sharpe](figures/turtle/combo_bh.png)
-
-| 2019-03 to 2026-09 | Sharpe | Ann. return | Ann. vol | Max DD |
+| March 2019 – September 2026 | Sharpe | Ann. arithmetic return | Ann. volatility | Max drawdown |
 |---|---:|---:|---:|---:|
-| **Risk-parity combo** | **1.22** | **+9.9%** | 8.1% | **-6.2%** |
-| Trend (alone) | 0.64 | +6.4% | 10.0% | -11.7% |
-| Buy-and-hold (ex-FX) | 0.83 | +8.3% | 10.0% | -13.1% |
-| FX carry | 0.53 | +5.2% | 9.9% | -12.0% |
+| **D · Three-strategy portfolio** | **1.35** | **10.77%** | **7.96%** | **−6.03%** |
+| Trend (futures only, 60-day entry / 20-day exit) | 0.85 | 8.25% | 9.67% | −9.60% |
+| Buy-and-hold (futures only, 10% standalone volatility target) | 0.83 | 8.33% | 10.01% | −13.11% |
+| FX carry | 0.53 | 5.22% | 9.87% | −12.00% |
+| E · Pre-specified comparison portfolio (trend also trades FX) | 1.22 | 9.85% | 8.09% | −6.19% |
 
-- Monthly correlations between the three streams range from -0.41 to 0.03; combined with rolling risk parity (weights ∝ 1 / 250-day EWMA vol, lagged one day), scaled to 10% vol, leverage capped at 1.5
-- All rules fixed ex ante: FX buy-and-hold has no risk premium and is dropped from the buy-and-hold leg; FX carry rules were set before looking at results (`strategies/turtle/fx_carry.py`)
-- Sub-periods: Sharpe 1.64 in 2019.3–2022.6, 0.89 in 2022.7–2026.9 (FX carry alone only 0.19 in the later half)
-- Also dropping FX from the trend leg (FX trend failed after 2015) lifts Sharpe to 1.35, but uses hindsight; reference only. Full comparison: [reports/turtle/combo_bh_report.md](reports/turtle/combo_bh_report.md)
+- **Allocation.** Daily weights are inversely proportional to each strategy’s volatility estimated through the prior day. The portfolio uses exponentially weighted estimates with a center of mass of 250 trading days, a 10% volatility target and a portfolio leverage cap of 1.5×.
+- **Diversification.** Monthly return correlations were 0.02 for trend and buy-and-hold, 0.03 for trend and FX carry, and −0.41 for buy-and-hold and FX carry.
+- **Subperiods.** D’s Sharpe was 1.76 in March 2019–June 2022 and 1.03 in July 2022–September 2026. Both periods contributed to the choice of variant. [Full comparison of all five variants](reports/turtle/combo_bh_report.md)
+
+Volatility estimation starts on March 1, 2019. After the warm-up period, D has 1,918 daily return observations from May 24, 2019 through September 30, 2026. Arithmetic annualized return equals the mean daily return times 252. The Sharpe ratio divides mean daily return by its daily standard deviation and multiplies by √252, using a zero risk-free rate.
 
 ### Single trend strategy
 
@@ -188,7 +191,7 @@ Backtest period Jul 2015 – Sep 2026, daily bars, Donchian channel 60/20. Instr
 - **Diversification**: average pairwise correlation across asset classes is 0.02
 - **Statistical significance**: block bootstrap (20-day blocks) 95% confidence interval for the Sharpe ratio is [0.04, 1.20]
 
-### Combined with the CSI 300: what the strategy is good for
+### Combining the single trend strategy with the CSI 300
 
 ![CSI 300 combined with the strategy](figures/turtle/cross_asset_mix_csi300.png)
 
@@ -236,15 +239,18 @@ backtest/
 
 **Usage**
 
+Run these commands from the repository root. The first Python command generates the five-variant report and comparison chart. It also writes daily returns for the default portfolio D to the local file `reports/turtle/combo_bh_returns.csv`. The next two run standalone trend experiments.
+
 ```bash
 pip install -r requirements.txt
+python strategies/turtle/combo_bh.py
 python -m backtest strategies/turtle/configs/cross_asset.toml
 python -m backtest strategies/turtle/configs/cross_asset.toml --signal tsmom:252 --filter vix:low,80
 ```
 
 A new strategy only needs one signal class and one config file; see [`backtest/README.md`](backtest/README.md) and [`strategies/_template/`](strategies/_template/) (documentation in Chinese).
 
-Data sources: Sina single-contract futures and Eastmoney FX (via AKShare), CSMAR (A-shares; not included for licensing reasons), OKX (crypto), FRED (VIX).
+Data sources: Sina single-contract futures and Eastmoney FX (via AKShare), OECD three-month interest rates, CSMAR (A-shares; not included for licensing reasons), OKX (crypto), FRED (VIX).
 
 ---
 
@@ -254,7 +260,7 @@ Data sources: Sina single-contract futures and Eastmoney FX (via AKShare), CSMAR
 |---|---|
 | `backtest/` | Layered backtesting framework |
 | `data/` | Data download, caching and price adjustment |
-| `strategies/turtle/` | Trend strategy: backtest configs, live signals, dashboard |
+| `strategies/turtle/` | Three-strategy portfolio backtest, trend configs, trading signals and dashboard |
 | `strategies/_template/` | Template for new strategies |
 | `strategies/15min_garch/` | BTC 15-minute GARCH + XGBoost direction forecasting (conclusion: no directional alpha) |
 | `strategies/ff3/` | Fama-French three-factor model on A-shares |
@@ -263,6 +269,6 @@ Data sources: Sina single-contract futures and Eastmoney FX (via AKShare), CSMAR
 ## Limitations
 
 - Chinese futures data only starts in 2018 (the expired contracts Sina keeps), about 8 years of history
-- FX returns exclude carry
+- The FX carry strategy includes spot returns, accrued interest differentials and turnover costs. The FX trend and buy-and-hold comparisons use spot price changes.
 - Each instrument has its own capital; a shared margin account is not modelled, nor are futures roll costs or crypto funding rates
 - The choice of parameters and instrument universe itself involves some degree of hindsight

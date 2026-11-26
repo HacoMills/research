@@ -1,4 +1,4 @@
-# 海龟 / 趋势策略 (Turtle)
+# 跨资产策略组合与海龟趋势策略
 
 回测用共用的**分层框架** (`quant/backtest/`，说明见 `backtest/README.md`)：信号、过滤器、品种池、周期都能切换，不用改代码。
 支持加密货币 (OKX 永续)、A股 (CSMAR / AKShare)、国内期货 (新浪单月合约自拼复权连续)、外汇。
@@ -7,8 +7,11 @@
 
 ## 一、先看这里
 
+主组合 D 在国内期货上运行趋势跟踪和买入持有策略，通过独立的外汇利差策略配置外汇。按 2019.03–2026.09 的全期回测比较 A–E 五个版本，D 的夏普比率最高，为 **1.35**。趋势策略中的外汇是在比较历史表现后剔除的。[完整回测与组合对照](../../reports/turtle/combo_bh_report.md)
+
 | 文件 | 干什么 |
 |---|---|
+| [`combo_bh.py`](combo_bh.py) | 运行三策略组合回测，生成报告与图表 |
 | `configs/*.toml` | **回测配置**：一份配置 = 一次实验，用 `python -m backtest` 运行 |
 | `turtle_signal.py` | **实盘信号**：现在该开仓 / 平仓吗，记录持仓 |
 | `turtle_dashboard_garch.py` | **网页看盘**：信号 + GARCH 波动率曲线，可推送 Telegram |
@@ -60,11 +63,10 @@ quant/
 
 ## 三、怎么跑
 
-在 VS Code 终端进入 **quant 根目录** (不是 turtle 文件夹)：
+在 VS Code 终端的仓库根目录运行以下命令。
 
 ```
-cd E:\haco_mills\08-Vscode\Project\quant
-
+python strategies/turtle/combo_bh.py                            # 三策略组合及对照版本
 python -m backtest strategies/turtle/configs/cross_asset.toml   # 跨资产 (含稳定性检验)
 python -m backtest strategies/turtle/configs/futures.toml       # 国内期货
 python -m backtest strategies/turtle/configs/stock.toml         # A股
@@ -299,7 +301,7 @@ streamlit run turtle_dashboard_garch.py             # 网页看盘
   第一次每个品种要下载一百多个合约，二十多个品种可能要半小时，之后走缓存
 - **A股**：默认读 `data/raw/securities/` 下的 CSMAR 日度文件。现有文件只有收盘价，通道和 ATR 按收盘价算；
   重新导出时勾选 `Opnprc / Hiprc / Loprc` 会自动用上真实开高低
-- **外汇**：东方财富日线，只算价格变化，不含利差
+- **外汇**　趋势和买入持有使用东方财富日线价格。独立的外汇利差策略另用 OECD 三个月利率，计入每日利差和调仓成本。
 - **加密**：OKX 15 分钟数据合成各周期，缓存与旧脚本共用
 - 网络断开时自动改用已有缓存
 
