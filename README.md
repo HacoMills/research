@@ -1,10 +1,14 @@
-# Quant Research
+<a id="quant-research"></a>
+
+# 回测夏普 1.35 · 跨资产三策略组合 D
 
 **中文** | [English](#english)
 
-在 21 个国内股指、国债和商品期货品种上运行趋势跟踪与买入持有策略，再用 5 个货币对构建独立的外汇利差策略。趋势研究复现并扩展 Moskowitz、Ooi 与 Pedersen（2012）的时间序列动量方法，组合与回测框架均以 Python 实现。
+**2019.03–2026.09** · 算术年化收益 **10.77%** · 年化波动率 **7.96%** · 最大回撤 **6.03%**
 
-**主组合 D 在 2019 年 3 月至 2026 年 9 月的回测夏普比率为 1.35，算术年化收益为 10.77%，最大回撤为 6.03%。** 在同一时期比较的五个版本（A–E）中，D 的夏普比率最高。剔除趋势策略中的外汇，是查看历史表现后作出的选择。
+组合 D 在 21 个国内股指、国债和商品期货品种上运行趋势跟踪和买入持有，另以 5 个货币对构建外汇利差策略。三条策略按前一日估计的波动率倒数加权。
+
+D 的全样本回测夏普在五种配置中最高。根据历史表现剔除趋势策略中的外汇后，夏普由事前对照组合 E 的 1.22 升至 D 的 1.35。[五种配置的回测对照](reports/turtle/combo_bh_report.md)
 
 ---
 
@@ -29,6 +33,8 @@
 回测从 2019 年 3 月 1 日开始估计波动率。D 的首个有效日收益为 2019 年 5 月 24 日，末日为 2026 年 9 月 30 日，共 1,918 条日收益。年化收益按日均收益乘以 252 计算。夏普比率按日均收益除以日收益标准差，再乘以 √252 计算，无风险利率取零。
 
 ### 单一趋势策略
+
+趋势研究用 Python 复现并扩展 Moskowitz、Ooi 与 Pedersen（2012）的时间序列动量方法。
 
 回测区间 2015-07 ~ 2026-09，日线，唐奇安通道 60/20，组合按类别两层等权并缩放到 10% 年化波动。
 
@@ -138,13 +144,17 @@ python -m backtest strategies/turtle/configs/cross_asset.toml --signal tsmom:252
 
 <a id="english"></a>
 
-# Quant Research (English)
+<a id="quant-research-english"></a>
+
+# Backtest Sharpe 1.35 · Cross-asset portfolio D
 
 [中文](#quant-research) | **English**
 
-The portfolio runs trend following and buy-and-hold on 21 Chinese equity-index, government-bond and commodity futures instruments. A separate FX carry strategy trades five currency pairs. The Python framework also replicates and extends the time-series momentum study of Moskowitz, Ooi & Pedersen (2012).
+**Mar 2019–Sep 2026** · Annualized arithmetic return **10.77%** · Annualized volatility **7.96%** · Maximum drawdown **6.03%**
 
-**Portfolio D had a backtest Sharpe ratio of 1.35, an arithmetic annualized return of 10.77%, and a maximum drawdown of 6.03% from March 2019 through September 2026.** D had the highest full-period Sharpe among the five variants compared (A–E). The decision to remove FX from the trend strategy used historical performance.
+Portfolio D combines trend following and buy-and-hold across 21 Chinese equity-index, government-bond and commodity futures instruments with a separate carry strategy across five currency pairs. Each strategy is weighted by the inverse of its volatility estimated through the previous trading day.
+
+D ranked first by full-sample Sharpe among five configurations. Removing FX from trend following after reviewing historical performance raised the backtest Sharpe from 1.22 for the pre-specified portfolio E to 1.35 for D. [Compare the five backtests](reports/turtle/combo_bh_report.md)
 
 ---
 
@@ -169,6 +179,8 @@ The portfolio runs trend following and buy-and-hold on 21 Chinese equity-index, 
 Volatility estimation starts on March 1, 2019. After the warm-up period, D has 1,918 daily return observations from May 24, 2019 through September 30, 2026. Arithmetic annualized return equals the mean daily return times 252. The Sharpe ratio divides mean daily return by its daily standard deviation and multiplies by √252, using a zero risk-free rate.
 
 ### Single trend strategy
+
+The Python implementation replicates and extends the time-series momentum research of Moskowitz, Ooi and Pedersen (2012).
 
 Backtest period Jul 2015 – Sep 2026, daily bars, Donchian channel 60/20. Instruments are equal-weighted within each asset class, classes are equal-weighted, and the portfolio is scaled to 10% annualized volatility.
 
